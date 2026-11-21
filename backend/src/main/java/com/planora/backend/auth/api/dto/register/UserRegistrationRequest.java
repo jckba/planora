@@ -1,9 +1,11 @@
 package com.planora.backend.auth.api.dto.register;
 
+import com.planora.backend.common.validation.password.PasswordMatches;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+@PasswordMatches
 public record UserRegistrationRequest(
 
     @NotBlank
@@ -21,6 +23,10 @@ public record UserRegistrationRequest(
 
     @NotBlank
     @Size(min = 8, max = 27)
-    String password
+    String password,
+
+    @NotBlank
+    @Size(min = 8, max =27)
+    String confirmPassword
 ) {
 }

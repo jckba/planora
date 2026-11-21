@@ -70,7 +70,11 @@ export class RegisterComponent {
       }),
       confirmPassword: new FormControl('', {
         nonNullable: true,
-        validators: [Validators.required],
+        validators: [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.maxLength(27),
+        ],
       }),
     },
     {
@@ -95,6 +99,7 @@ export class RegisterComponent {
       lastName,
       email,
       password,
+      confirmPassword,
     } = this.registerForm.getRawValue();
 
     this.authService.register({
@@ -102,6 +107,7 @@ export class RegisterComponent {
       lastName: lastName.trim(),
       email: email.trim().toLowerCase(),
       password,
+      confirmPassword,
     })
       .pipe(
         finalize(() => {
