@@ -2,7 +2,9 @@ package com.planora.backend.auth.repository;
 
 import com.planora.backend.auth.domain.User;
 
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface UserRepository {
@@ -22,5 +24,7 @@ public interface UserRepository {
     boolean existsByEmail(String email);
 
     boolean existsByUsername(String username);
+
+    Set<String> findExistingUsernames(Collection<String> usernames);
 
 }

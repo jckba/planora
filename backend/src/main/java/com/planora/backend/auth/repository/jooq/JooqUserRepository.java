@@ -11,7 +11,9 @@ import org.springframework.stereotype.Repository;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.planora.persistence.jooq.tables.AppUser.APP_USER;
@@ -123,6 +125,18 @@ public class JooqUserRepository implements UserRepository {
             dsl.selectOne()
                 .from(APP_USER).where(APP_USER.USERNAME.eq(username))
         );
+    }
+
+    @Override
+    public Set<String> findExistingUsernames(Collection<String> usernames) {
+        if (usernames.isEmpty()) {
+            return Set.of();
+        }
+
+        return dsl.select(APP_USER.USERNAME)
+            .from(APP_USER)
+            .where(APP_USER.USERNAME.in(usernames))
+            .fetchSet(APP_USER.USERNAME);
     }
 
     private User mapToUser(AppUserRecord record) {

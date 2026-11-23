@@ -1,4 +1,16 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, DestroyRef, OnInit, ChangeDetectorRef} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {
+  Subject,
+  of
+} from 'rxjs';
+
+import {
+  catchError,
+  distinctUntilChanged,
+  finalize,
+  switchMap
+} from 'rxjs/operators';
 import {AuthService} from '../../../core/services/auth.services';
 import {Currency} from '../currency.model';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -30,6 +42,9 @@ export class CompleteRegistrationComponent implements OnInit {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
 
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   registrationSource: 'GOOGLE' | 'LOCAL' = 'LOCAL';
 
   firstName = '';
@@ -42,6 +57,10 @@ export class CompleteRegistrationComponent implements OnInit {
 
   errorMessage = '';
   successMessage = '';
+
+  usernameSuggestions: string[] = [];
+  isLoadingUsernameSuggestions = false;
+  usernameSuggestionsError = false;
 
   readonly registrationForm = new FormGroup({
     username: new FormControl('', {
@@ -67,18 +86,53 @@ export class CompleteRegistrationComponent implements OnInit {
     this.registrationForm.patchValue({
       username: state.username ?? '',
       primaryCurrencyId: state.primaryCurrencyId ?? null
-      });
+    });
 
     if (
       this.registrationSource === 'GOOGLE' &&
-      (!this.email ||!this.firstName || !this.lastName)
+      (!this.email || !this.firstName || !this.lastName)
     ) {
       this.errorMessage = "No se encontraron los nombres del registro de Google. Regrese al paso anterior.";
       this.isLoadingCurrencies = false;
       return;
     }
 
+    this.loadUsernameSuggestions();
+
     this.loadCurrencies();
+  }
+
+  private loadUsernameSuggestions(): void {
+    if (!this.firstName || !this.lastName) {
+      this.usernameSuggestions = [];
+      return;
+    }
+
+    this.isLoadingUsernameSuggestions = true;
+    this.usernameSuggestionsError = false;
+
+    this.authService
+      .getUsernameSuggestions(this.firstName, this.lastName)
+      .pipe(
+        catchError(() => {
+          this.usernameSuggestionsError = true;
+          return of({ suggestions: [] });
+        }),
+        finalize(() => {
+          this.isLoadingUsernameSuggestions = false;
+          this.cdr.markForCheck();
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(response => {
+        this.usernameSuggestions = response.suggestions ?? [];
+        this.cdr.markForCheck();
+      });
+  }
+
+  selectUsernameSuggestion(username: string): void {
+    this.registrationForm.controls.username.setValue(username);
+    this.registrationForm.controls.username.markAsTouched();
   }
 
   private loadCurrencies(): void {
@@ -155,7 +209,7 @@ export class CompleteRegistrationComponent implements OnInit {
   }
 
   onBack(): void {
-    if (this.registrationSource !=='GOOGLE') {
+    if (this.registrationSource !== 'GOOGLE') {
       return;
     }
 

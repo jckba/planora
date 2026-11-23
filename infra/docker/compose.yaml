@@ -1,6 +1,6 @@
 services:
   postgresql:
-    image: postgres:17
+    image: postgres:18
     container_name: planora-postgresql
     restart: unless-stopped
     environment:
@@ -10,7 +10,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - planora-postgresql-data:/var/lib/postgresql/data
+      - planora-postgresql-data-v18:/var/lib/postgresql
     networks:
       - planora-network
     healthcheck:
@@ -51,7 +51,7 @@ services:
       - planora-network
 
 volumes:
-  planora-postgresql-data:
+  planora-postgresql-data-v18:
 
 networks:
   planora-network:

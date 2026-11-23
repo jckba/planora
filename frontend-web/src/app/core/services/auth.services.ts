@@ -4,7 +4,8 @@ import {
   EmailVerificationConfirmationResponse,
   LoginRequest,
   LoginResponse,
-  UserRegistrationRequest
+  UserRegistrationRequest,
+  UsernameSuggestionsResponse
 } from "../../features/auth/auth.models"
 import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
@@ -231,7 +232,6 @@ export class AuthService {
 
   }
 
-
   hasAccessToken(): boolean {
     return this.getAccessToken() !== null;
   }
@@ -270,6 +270,19 @@ export class AuthService {
       `${API_CONFIG.baseUrl}/auth/register`,
       request,
     );
+  }
+
+  getUsernameSuggestions(
+    firstName: string,
+    lastName: string
+  ): Observable<UsernameSuggestionsResponse> {
+    return this.http.post<UsernameSuggestionsResponse>(
+      `${API_CONFIG.baseUrl}/auth/username-suggestions`,
+      {
+        firstName,
+        lastName
+      }
+    )
   }
 
   completeRegistration(request: CompleteRegistrationRequest): Observable<LoginResponse> {
@@ -465,8 +478,68 @@ export class AuthService {
   clearPendingVerificationEmail(): void {
     try {
       sessionStorage.removeItem('planora_pending_verification_email');
+      sessionStorage.removeItem('planora_pending_verification_data');
     } catch {
 
+    }
+  }
+
+  setPendingVerificationData(
+    email: string,
+    firstName: string,
+    lastName: string
+  ): void {
+    try {
+      sessionStorage.setItem(
+        'planora_pending_verification_data',
+        JSON.stringify({
+          email,
+          firstName,
+          lastName,
+        })
+      );
+
+      // Mantener compatibilidad con el método existente.
+      sessionStorage.setItem(
+        'planora_pending_verification_email',
+        email
+      );
+    } catch {
+      // No bloquear el registro si sessionStorage no está disponible.
+    }
+  }
+
+  getPendingVerificationData(): {
+    email: string;
+    firstName: string;
+    lastName: string;
+  } | null {
+    try {
+      const data = sessionStorage.getItem(
+        'planora_pending_verification_data'
+      );
+
+      if (!data) {
+        return null;
+      }
+
+      const parsed = JSON.parse(data);
+
+      if (
+        !parsed.email ||
+        !parsed.firstName ||
+        !parsed.lastName
+      ) {
+        return null;
+      }
+
+      return {
+        email: parsed.email,
+        firstName: parsed.firstName,
+        lastName: parsed.lastName,
+      };
+    } catch {
+      return null;
     }
   }
 

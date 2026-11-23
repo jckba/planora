@@ -118,6 +118,11 @@ export class RegisterComponent {
         next: () => {
           const email = this.registerForm.controls.email.value.trim().toLowerCase();
           this.authService.setPendingVerificationEmail(email);
+          this.authService.setPendingVerificationData(
+            email,
+            firstName.trim(),
+            lastName.trim()
+          )
 
           void this.router.navigate(['/verify-email'], {
             state: {

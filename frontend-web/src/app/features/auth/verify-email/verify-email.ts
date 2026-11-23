@@ -16,7 +16,9 @@ export class VerifyEmailComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly email = this.authService.getPendingVerificationEmail();
+  readonly pendingVerificationData = this.authService.getPendingVerificationData();
+
+  readonly email = this.pendingVerificationData?.email ?? null;
 
   readonly codeControl = new FormControl('', {
     nonNullable: true,
@@ -58,9 +60,27 @@ export class VerifyEmailComponent {
       })
     ).subscribe({
       next: () => {
-        this.authService.clearPendingVerificationEmail();
+        const pendingData = this.pendingVerificationData;
 
-        void this.router.navigate(['/complete-registration']);
+        if (!pendingData) {
+          this.errorMessage =
+            'No se encontraron los datos del registro. Vuelve a registrarte.';
+
+          this.authService.clearPendingVerificationEmail();
+          void this.router.navigate(['/register']);
+          return;
+        }
+
+        void this.router.navigate(['/complete-registration'], {
+          state: {
+            registrationSource: 'LOCAL',
+            email: pendingData.email,
+            firstName: pendingData.firstName,
+            lastName: pendingData.lastName,
+          },
+        }).then(() => {
+          this.authService.clearPendingVerificationEmail();
+        });
       },
       error: (error: HttpErrorResponse) => {
 

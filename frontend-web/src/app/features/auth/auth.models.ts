@@ -17,11 +17,8 @@ export interface UserRegistrationRequest {
   confirmPassword: string;
 }
 
-export interface EmailVerificationConfirmationResponse {
-  message: string;
-  token: string;
-  tokenType: string;
-  expiresIn: number;
+export interface UsernameSuggestionsResponse {
+  suggestions: string[];
 }
 
 export interface CompleteRegistrationRequest {
@@ -31,6 +28,12 @@ export interface CompleteRegistrationRequest {
   lastName?: string;
 }
 
+export interface EmailVerificationConfirmationResponse {
+  message: string;
+  token: string;
+  tokenType: string;
+  expiresIn: number;
+}
 
 export type GoogleSessionStatus =
   | 'AUTHENTICATED'
