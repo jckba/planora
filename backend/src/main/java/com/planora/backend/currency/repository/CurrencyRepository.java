@@ -9,7 +9,9 @@ public interface CurrencyRepository {
 
     Optional<Currency> findById(int id);
 
-    List<Currency> findAll();
+    List<Currency> findActive();
 
     boolean existsById(Short id);
+
+    void changeStatus(Short id, Boolean active);
 }

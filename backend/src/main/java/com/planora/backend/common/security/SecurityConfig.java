@@ -64,7 +64,8 @@ public class SecurityConfig {
                     "/api/auth/register",
                     "/api/auth/email-verification/confirm",
                     "/api/auth/email-verification/resend",
-                    "/api/auth/google/session"
+                    "/api/auth/google/session",
+                    "/api/auth/username-suggestions"
                 ).permitAll()
                 .requestMatchers(
                     HttpMethod.GET,

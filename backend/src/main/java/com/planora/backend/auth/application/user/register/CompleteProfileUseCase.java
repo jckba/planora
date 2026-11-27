@@ -1,6 +1,5 @@
 package com.planora.backend.auth.application.user.register;
 
-import com.planora.backend.auth.domain.ExternalIdentity;
 import com.planora.backend.auth.domain.User;
 import com.planora.backend.auth.repository.ExternalIdentityRepository;
 import com.planora.backend.auth.repository.UserRepository;

@@ -33,8 +33,9 @@ public class JooqCurrencyRepository implements CurrencyRepository {
     }
 
     @Override
-    public List<Currency> findAll() {
+    public List<Currency> findActive() {
         return dsl.selectFrom(CURRENCY)
+            .where(CURRENCY.ACTIVE.eq(true))
             .orderBy(CURRENCY.CODE.asc())
             .fetch(this::mapToCurrency);
     }
@@ -48,13 +49,22 @@ public class JooqCurrencyRepository implements CurrencyRepository {
         );
     }
 
+    @Override
+    public void changeStatus(Short id, Boolean active) {
+        dsl.update(CURRENCY)
+            .set(CURRENCY.ACTIVE, active)
+            .where(CURRENCY.ID.eq(id))
+            .execute();
+    }
+
     private Currency mapToCurrency(CurrencyRecord currencyRecord) {
         return new Currency(
             currencyRecord.getId(),
             currencyRecord.getCode(),
             currencyRecord.getName(),
             currencyRecord.getSymbol(),
-            currencyRecord.getDecimalPlaces()
+            currencyRecord.getDecimalPlaces(),
+            currencyRecord.getActive()
         );
 
     }

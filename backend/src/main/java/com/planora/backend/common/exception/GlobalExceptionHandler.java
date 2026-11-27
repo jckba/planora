@@ -147,7 +147,4 @@ public class GlobalExceptionHandler {
                 "message", "Account information is already in use"
             ));
     }
-
-
-
 }

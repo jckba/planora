@@ -5,6 +5,7 @@ public record Currency(
     String code,
     String name,
     String symbol,
-    int decimalPlaces
+    int decimalPlaces,
+    boolean active
 ) {
 }
