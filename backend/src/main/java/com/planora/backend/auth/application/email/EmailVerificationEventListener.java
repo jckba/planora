@@ -17,6 +17,7 @@ public class EmailVerificationEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onEmailVerificationRequested(EmailVerificationRequested event) {
         emailSender.sendVerificationCode(
+            event.firstName(),
             event.email(),
             event.code(),
             event.expiresAt()

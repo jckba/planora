@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifica tu correo electrónico - Planora</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f6f9;
+             font-family: Arial, Helvetica, sans-serif; color: #333333;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       border="0" style="background-color: #f4f6f9; padding: 32px 12px;">
+    <tr>
+        <td align="center">
+
+            <table role="presentation" width="100%" cellpadding="0"
+                   cellspacing="0" border="0"
+                   style="max-width: 520px; background-color: #ffffff;
+                          border-radius: 12px;">
+
+                <!-- Header -->
+                <tr>
+                    <td style="padding: 28px 32px; border-bottom: 1px solid #eeeeee;">
+                        <span style="font-size: 27px; font-weight: bold;
+                                     color: #1769aa;">
+                            Planora
+                        </span>
+                    </td>
+                </tr>
+
+                <!-- Content -->
+                <tr>
+                    <td style="padding: 32px;">
+
+                        <h2 style="margin: 0 0 20px; font-size: 22px;
+                                   color: #202936;">
+                            ¡Hola, <span th:text="${firstName}">Usuario</span>!
+                        </h2>
+
+                        <p style="font-size: 15px; line-height: 1.6;
+                                  color: #4b5563; margin: 0 0 24px;">
+                            Gracias por registrarte en Planora.
+                            Introduce el siguiente código para verificar
+                            tu dirección de correo electrónico.
+                        </p>
+
+                        <!-- Verification code -->
+                        <table role="presentation" width="100%"
+                               cellpadding="0" cellspacing="0" border="0"
+                               style="background-color: #f1f5f9;
+                                      border-radius: 10px;">
+                            <tr>
+                                <td align="center" style="padding: 24px 16px;">
+
+                                    <p style="margin: 0 0 12px;
+                                              font-size: 12px;
+                                              font-weight: bold;
+                                              letter-spacing: 1px;
+                                              color: #64748b;">
+                                        CÓDIGO DE VERIFICACIÓN
+                                    </p>
+
+                                    <p th:text="${verificationCode}"
+                                       style="margin: 0; font-size: 34px;
+                                              font-weight: bold;
+                                              letter-spacing: 7px;
+                                              color: #1769aa;">
+                                        000000
+                                    </p>
+
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p th:text="${expirationMessage}"
+                           style="margin: 24px 0 16px; font-size: 14px;
+                                  color: #4b5563;">
+                            Este código tiene una validez limitada.
+                        </p>
+
+                        <p style="margin: 0; font-size: 14px;
+                                  line-height: 1.6; color: #4b5563;">
+                            Por seguridad, no compartas este código con nadie.
+                        </p>
+
+                        <p style="margin: 24px 0 0; font-size: 14px;
+                                  line-height: 1.6; color: #4b5563;">
+                            Si no solicitaste esta verificación,
+                            puedes ignorar este correo.
+                        </p>
+
+                    </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                    <td align="center"
+                        style="padding: 20px 32px;
+                               background-color: #f8fafc;
+                               border-top: 1px solid #eeeeee;">
+
+                        <p style="margin: 0; font-size: 12px;
+                                  line-height: 1.6; color: #94a3b8;">
+                            Este correo fue enviado automáticamente
+                            por Planora. Por favor, no respondas a este mensaje.
+                        </p>
+
+                        <p style="margin: 10px 0 0; font-size: 12px;
+                                  color: #94a3b8;">
+                            © Planora
+                        </p>
+
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

@@ -5,6 +5,7 @@ import java.util.UUID;
 
 public record EmailVerificationRequested(
     UUID userId,
+    String firstName,
     String email,
     String code,
     Instant expiresAt
