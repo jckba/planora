@@ -1,0 +1,78 @@
+<div class="registration-container">
+  <section class="registration-card">
+    <h1>Datos personales</h1>
+
+    <p>
+      Verifica tus datos antes de continuar con la configuración de tu cuenta.
+    </p>
+
+    <div class="form-field">
+      <label for="googleEmail">Correo de Google</label>
+      <input
+        id="googleEmail"
+        type="email"
+        [value]="email"
+        readonly
+        disabled
+      />
+    </div>
+
+    <form
+      [formGroup]="registrationForm"
+      (ngSubmit)="onContinue()"
+    >
+      <div class="form-field">
+        <label for="firstName">Nombre(s)</label>
+        <input
+          id="firstName"
+          type="text"
+          formControlName="firstName"
+          autocomplete="given-name"
+          placeholder="Ingresa tus nombres"
+        />
+
+        @if (
+          registrationForm.controls.firstName.touched &&
+          registrationForm.controls.firstName.invalid
+          ) {
+          <small class="error-message">
+            Por favor, ingrese un nombre valido
+          </small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="lastName">Apellido(s)</label>
+        <input
+          id="lastName"
+          type="text"
+          formControlName="lastName"
+          autocomplete="family-name"
+          placeholder="Ingresa tus apellidos"
+        />
+
+        @if (
+          registrationForm.controls.lastName.touched &&
+          registrationForm.controls.lastName.invalid
+          ) {
+          <small class="error-message">
+            Por favor, ingrese un apellido valido
+          </small>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <p class="error-message" role="alert">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="!email || registrationForm.invalid"
+      >
+        Continuar
+      </button>
+    </form>
+  </section>
+</div>

@@ -2,13 +2,18 @@ package com.planora.backend.common.exception;
 
 import com.planora.backend.common.api.ErrorResponse;
 import com.planora.backend.common.api.ValidationError;
+import com.planora.backend.common.exception.email.EmailAlreadyInUseException;
+import com.planora.backend.common.exception.oauth.GoogleIdentityConflictException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -121,5 +126,25 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(GoogleIdentityConflictException.class)
+    public ResponseEntity<Map<String, String>> handleGoogleConflict(
+        GoogleIdentityConflictException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(Map.of(
+                "code", "GOOGLE_IDENTITY_CONFLICT",
+                "message", exception.getMessage()
+            ));
+    }
 
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResponseEntity<Map<String, String>> handleDuplicateKey(
+        DuplicateKeyException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(Map.of(
+                "code", "IDENTITY_CONFLICT",
+                "message", "Account information is already in use"
+            ));
+    }
 }

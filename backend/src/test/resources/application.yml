@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: planora-backend
+
+  flyway:
+    enabled: true
+    schemas:
+      - planora
+    default-schema: planora
+    locations:
+      - classpath:db/migration
+
+  jooq:
+    sql-dialect: POSTGRES
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:google-client-secret}
+            scope:
+              - openid
+              - profile
+              - email
+
+  mail:
+    host: ${PLANORA_SMTP_HOST:smtp.gmail.com}
+    port: ${PLANORA_SMTP_PORT:587}
+    username: ${PLANORA_SMTP_USERNAME:username}
+    password: ${PLANORA_SMTP_PASSWORD:password}
+    properties:
+      mail:
+        debug: false
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 10000
+          writetimeout: 10000
+
+planora:
+  security:
+    jwt:
+      issuer: ${PLANORA_JWT_ISSUER:http://localhost:8080}
+      access-token-ttl: ${PLANORA_JWT_ACCESS_TOKEN_TTL:PT30M}
+      onboarding-token-ttl: ${PLANORA_JWT_ONBOARDING_TOKEN_TTL:PT10M}
+      private-key-location: classpath:test-jwt-private.pem
+      public-key-location: classpath:test-jwt-public.pem
+
+    google:
+      frontend-origin: ${PLANORA_FRONTEND_ORIGIN:http://localhost:4200}
+
+    email-verification:
+      hmac-key: dGVzdC1obWFjLWtleS1mb3ItcGxhbm9yYS1pbnRlZ3JhdGlvbi10ZXN0cw==
+      code-validity: PT15M
+      max-attempts: 3
+      resend-delay: PT1M
+
+  mail:
+    from: ${PLANORA_MAIL_FROM:mail-from}
+
+server:
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        secure: false
+        http-only: true
+        same-site: lax
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2.server.resource: DEBUG

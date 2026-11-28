@@ -1,5 +1,6 @@
 package com.planora.backend.currency.repository.jooq;
 
+import com.planora.backend.IntegrationTest;
 import com.planora.backend.currency.repository.CurrencyRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
-class JooqCurrencyRepositoryTest {
+class JooqCurrencyRepositoryTest extends IntegrationTest {
 
     @Autowired
     private CurrencyRepository currencyRepository;

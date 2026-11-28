@@ -1,0 +1,139 @@
+<div class="registration-container">
+  <section class="registration-card">
+    <h1>Completa tu perfil</h1>
+
+    <p>
+      Configura tu nombre de usuario y selecciona tu moneda principal
+      para comenzar a utilizar Planora.
+    </p>
+    @if (registrationSource === 'GOOGLE') {
+      <button class="back-to-personal-data"
+              type="button"
+              (click)="onBack()"
+              [disabled]="isSubmitting">
+        Volver a datos personales
+      </button>
+    }
+
+    <form
+      [formGroup]="registrationForm"
+      (ngSubmit)="onSubmit()"
+    >
+      <div class="form-field">
+        <label for="username">Nombre de usuario</label>
+
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="Ej. ana.garcia"
+          maxlength="15"
+        />
+
+        @if (registrationForm.controls.username.touched &&
+        registrationForm.controls.username.invalid) {
+          <small class="error-message">
+            Usa entre 5 y 15 caracteres: letras, números,
+            puntos, guiones o guiones bajos. No puede comenzar con un número.
+          </small>
+        }
+        @if (isLoadingUsernameSuggestions) {
+          <small class="suggestion-status" role="status">
+            Buscando nombres de usuario disponibles...
+          </small>
+        }
+
+        @if (usernameSuggestionsError) {
+          <small class="suggestion-status">
+            No se pudieron cargar las sugerencias.
+            Puedes elegir tu nombre de usuario manualmente.
+          </small>
+        }
+
+        @if (usernameSuggestions.length > 0) {
+          <div class="username-suggestions">
+            <small>También puedes elegir una sugerencia:</small>
+
+            <div class="suggestion-options">
+              @for (suggestion of usernameSuggestions; track suggestion) {
+                <button
+                  type="button"
+                  class="suggestion-button"
+                  [class.selected]="
+              registrationForm.controls.username.value === suggestion
+            "
+                  (click)="selectUsernameSuggestion(suggestion)"
+                  [disabled]="isSubmitting"
+                >
+                  {{ suggestion }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+
+      <div class="form-field">
+        <label for="currency">Moneda principal</label>
+
+        <select
+          id="currency"
+          formControlName="primaryCurrencyId"
+        >
+          <option [ngValue]="null" disabled>
+            Selecciona una moneda
+          </option>
+
+          @for (currency of currencies; track currency.id) {
+            <option [ngValue]="currency.id">
+              {{ currency.code }} — {{ currency.name }}
+              ({{ currency.symbol }})
+            </option>
+          }
+        </select>
+
+        @if (isLoadingCurrencies) {
+          <small>Cargando monedas...</small>
+        }
+
+        @if (registrationForm.controls.primaryCurrencyId.touched &&
+        registrationForm.controls.primaryCurrencyId.invalid) {
+          <small class="error-message">
+            Selecciona una moneda principal.
+          </small>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <p class="error-message" role="alert">
+          {{ errorMessage }}
+        </p>
+      }
+
+      @if (successMessage) {
+        <p class="success-message" role="status">
+          {{ successMessage }}
+        </p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="
+          isSubmitting ||
+          registrationForm.invalid ||
+          isLoadingCurrencies ||
+          currencies.length === 0 ||
+          !!successMessage
+        "
+      >
+        {{
+          isSubmitting
+            ? 'Completando perfil...'
+            : 'Continuar'
+        }}
+      </button>
+    </form>
+  </section>
+</div>
