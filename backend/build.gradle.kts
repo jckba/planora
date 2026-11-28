@@ -19,7 +19,7 @@ plugins {
 
     id("jacoco")
     id("org.sonarqube") version "6.0.1.5171"
-    id("org.owasp.dependencycheck") version "12.1.0"
+    id("org.owasp.dependencycheck") version "12.1.3"
     id("io.github.regulskimichal.testcontainers") version "0.2.1"
 }
 
