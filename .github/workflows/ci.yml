@@ -42,16 +42,23 @@ jobs:
           path: backend/build/reports/jacoco/test/html/
 
       - name: OWASP Dependency Check
-        env:
-          NVD_API_KEY: $ {{ secrets.NVD_API_KEY }}
-        run: ./gradlew dependencyCheckAnalyze --stacktrace
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: 'planora'
+          path: '.'
+          format: 'HTML'
+          args: >
+            --nvdApiKey ${{ secrets.NVD_API_KEY }}
+            --disableOssIndex
+            --disableNodeAudit
+            --disableNodeJS
 
       - name: Upload OWASP Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dependency-check-report
-          path: backend/build/dependency-check-report.html
+          path: reports/dependency-check-report.html
 
   dependency-submission:
     runs-on: ubuntu-latest

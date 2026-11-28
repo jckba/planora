@@ -19,7 +19,6 @@ plugins {
 
     id("jacoco")
     id("org.sonarqube") version "6.0.1.5171"
-    id("org.owasp.dependencycheck") version "12.1.3"
     id("io.github.regulskimichal.testcontainers") version "0.2.1"
 }
 
@@ -70,34 +69,6 @@ sonar {
         property("sonar.coverage.jacoco.xmlReportPaths", "${layout.buildDirectory.get()}/reports/jacoco/test/jacocoTestReport.xml")
     }
 }
-
-dependencyCheck {
-    formats = listOf("HTML")
-    failBuildOnCVSS = 11.0f
-
-    nvd {
-        apiKey = System.getenv("NVD_API_KEY") ?: ""
-        maxRetryCount = 5
-        delay = 4000
-    }
-
-    analyzers {
-        ossIndex {
-            enabled = false
-        }
-        nodeAudit {
-            enabled = false
-        }
-        nodePackage {
-            enabled = false
-        }
-        kev {
-            enabled = false
-        }
-        centralEnabled = false
-    }
-}
-
 
 flyway {
     user = "planora"
