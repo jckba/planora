@@ -6,6 +6,7 @@ flyway= "13.1.0"
 postgresql = "42.7.14"
 jjwt = "0.13.0"
 lombok = "1.18.44"
+testcontainers = "2.0.5"
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
@@ -34,7 +35,9 @@ spring-jooq = { module = "org.springframework.boot:spring-boot-starter-jooq" }
 # ---------- Testing ----------
 spring-starter-test = { module = "org.springframework.boot:spring-boot-starter-test"}
 spring-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test"}
-
+testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers"}
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql"}
+testcontainers-junit-jupiter = { module = "org.testcontainers:testcontainers-junit-jupiter"}
 
 # ---------- Security ----------
 jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
