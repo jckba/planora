@@ -209,6 +209,7 @@ tasks.named<org.jooq.codegen.gradle.CodegenTask>("jooqCodegen") {
 
 tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
     doFirst {
+        environment("PLANORA_EMAIL_VERIFICATION_HMAC_KEY",env("PLANORA_EMAIL_VERIFICATION_HMAC_KEY"))
         environment("POSTGRES_HOST", env("POSTGRES_HOST"))
         environment("POSTGRES_PORT", env("POSTGRES_PORT"))
         environment("POSTGRES_DB", env("POSTGRES_DB"))

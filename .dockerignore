@@ -1,0 +1,10 @@
+**
+
+!backend/
+!backend/build/
+!backend/build/libs/
+!backend/build/libs/planora-backend.jar
+
+!infra/
+!infra/docker/
+!infra/docker/Dockerfile

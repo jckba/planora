@@ -12,13 +12,18 @@ import com.planora.backend.common.security.jwt.onboarding.IssuedOnBoardingToken;
 import com.planora.backend.common.security.jwt.onboarding.OnBoardingTokenIssuer;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Clock;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -108,6 +113,18 @@ public class GoogleAuthController {
         clearPending(request);
 
         return response;
+    }
+
+    @GetMapping("/csrf")
+    public ResponseEntity<Map<String, String>> csrf(
+        HttpServletRequest request,
+        CsrfToken csrfToken
+    ) {
+        requirePending(request);
+
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore())
+            .body(Map.of("token", csrfToken.getToken()));
     }
 
     private LoginResponse issueToken(UUID userId) {

@@ -22,6 +22,9 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -41,7 +44,13 @@ public class SecurityConfig {
         http
             .securityMatcher("/api/**")
             .cors(Customizer.withDefaults())
-            .csrf(AbstractHttpConfigurer::disable)
+            .csrf(csrf -> csrf.requireCsrfProtectionMatcher(
+                new AndRequestMatcher(
+                    CsrfFilter.DEFAULT_CSRF_MATCHER,
+                    PathPatternRequestMatcher.withDefaults()
+                        .matcher("/api/auth/google/**")
+                )
+            ))
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
                     SessionCreationPolicy.STATELESS
@@ -58,6 +67,10 @@ public class SecurityConfig {
                 )
             )
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/auth/google/csrf"
+                ).permitAll()
                 .requestMatchers(
                     HttpMethod.POST,
                     "/api/auth/login",
@@ -155,10 +168,19 @@ public class SecurityConfig {
         config.setAllowedHeaders(
             List.of("Authorization", "Content-Type")
         );
-        config.setAllowCredentials(true);
+
+        config.setAllowCredentials(false);
+
+        CorsConfiguration googleConfig =
+            new CorsConfiguration(config);
+
+        googleConfig.setAllowCredentials(true);
+        googleConfig.addAllowedHeader("X-CSRF-TOKEN");
 
         UrlBasedCorsConfigurationSource source =
             new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/api/auth/google/**", googleConfig);
 
         source.registerCorsConfiguration("/api/**", config);
 

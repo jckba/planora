@@ -1,24 +1,20 @@
 # ==========================================
-# Build Stage
+# Stage 1 - Extract Spring Boot layers
 # ==========================================
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:21-jdk-alpine AS builder
 
 WORKDIR /workspace
 
-COPY backend/gradlew .
-COPY backend/gradle gradle
-COPY backend/build.gradle* backend/settings.gradle* ./
+COPY backend/build/libs/planora-backend.jar application.jar
 
-RUN chmod +x gradlew && ./gradlew dependencies --no-daemon
-
-COPY backend/src src
-RUN ./gradlew bootJar -x test --no-daemon
+RUN java -Djarmode=tools -jar application.jar \
+    extract --layers --destination extracted
 
 # ==========================================
-# Runtime Stage
+# Stage 2 - Runtime
 # ==========================================
+FROM eclipse-temurin:21-jre-alpine AS runtime
 
-FROM eclipse-temurin:21-jre-alpine
 LABEL authors="dvjmca"
 
 WORKDIR /app
@@ -26,10 +22,20 @@ WORKDIR /app
 RUN addgroup -S planora \
     && adduser -S -G planora planora
 
-COPY --from=build --chown=planora:planora /workspace/build/libs/planora-backend.jar app.jar
+COPY --from=builder --chown=planora:planora \
+    /workspace/extracted/dependencies/ ./
+
+COPY --from=builder --chown=planora:planora \
+    /workspace/extracted/spring-boot-loader/ ./
+
+COPY --from=builder --chown=planora:planora \
+    /workspace/extracted/snapshot-dependencies/ ./
+
+COPY --from=builder --chown=planora:planora \
+    /workspace/extracted/application/ ./
 
 USER planora
 
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/application.jar"]

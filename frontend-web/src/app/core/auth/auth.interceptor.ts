@@ -6,16 +6,18 @@ import {API_CONFIG} from '../config/api.config';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
 
-  if (!req.url.startsWith(API_CONFIG.baseUrl)) {
+  if (!req.url.startsWith(API_CONFIG.baseUrl + '/')) {
     return next(req);
   }
 
+  const isGoogleSessionEndpoint = /\/auth\/google\/(csrf|session|link)(?:\?|$)/.test(req.url);
+
   let request = req.clone({
-    withCredentials: true
+    withCredentials: isGoogleSessionEndpoint
   })
 
   const isPublicEndpoint =
-    /\/auth\/(login|register|email-verification\/confirm|email-verification\/resend|google\/session)(?:\?|$)/.test(req.url) ||
+    /\/auth\/(login|register|email-verification\/confirm|email-verification\/resend|google\/(session|csrf))(?:\?|$)/.test(req.url) ||
     /\/currencies(?:\?|$)/.test(req.url);
 
   if (isPublicEndpoint) {
@@ -34,4 +36,3 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(request);
 };
-

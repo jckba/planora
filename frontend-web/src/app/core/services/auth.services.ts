@@ -1,4 +1,4 @@
-import {Observable, tap, of} from 'rxjs';
+import {Observable, tap, of, switchMap} from 'rxjs';
 import {
   CompleteRegistrationRequest,
   EmailVerificationConfirmationResponse,
@@ -310,11 +310,19 @@ export class AuthService {
   // GOOGLE WITH OAUTH2
   // ------------------------------------
   startGoogleSession(): Observable<GoogleSessionResponse> {
-    return this.http.post<GoogleSessionResponse>(
-      `${API_CONFIG.baseUrl}/auth/google/session`,
-      {},
-      {withCredentials: true},
-    ).pipe(
+    return this.googleCsrfToken().pipe(
+      switchMap(({token}) =>
+        this.http.post<GoogleSessionResponse>(
+          `${API_CONFIG.baseUrl}/auth/google/session`,
+          {},
+          {
+            withCredentials: true,
+            headers: {
+              'X-CSRF-TOKEN': token
+            }
+          }
+        )
+      ),
       tap(response => {
         if (response.login) {
           this.storeCredential(
@@ -331,17 +339,30 @@ export class AuthService {
   }
 
   linkGoogleAccount(): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(
-      `${API_CONFIG.baseUrl}/auth/google/link`,
-      {},
-      {withCredentials: true},
-    ).pipe(
+    return this.googleCsrfToken().pipe(
+      switchMap(({token}) =>
+        this.http.post<LoginResponse>(
+          `${API_CONFIG.baseUrl}/auth/google/link`,
+          {},
+          {
+            withCredentials: true,
+            headers: {'X-CSRF-TOKEN': token}
+          }
+        )
+      ),
       tap(response => {
         this.storeCredential(
           response.token,
           response.expiresIn
         );
       })
+    );
+  }
+
+  private googleCsrfToken(): Observable<{ token: string }> {
+    return this.http.get<{ token: string }>(
+      `${API_CONFIG.baseUrl}/auth/google/csrf`,
+      {withCredentials: true}
     );
   }
 
@@ -542,5 +563,4 @@ export class AuthService {
       return null;
     }
   }
-
 }
