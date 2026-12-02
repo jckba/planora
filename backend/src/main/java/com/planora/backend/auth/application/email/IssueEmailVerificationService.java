@@ -104,6 +104,7 @@ public class IssueEmailVerificationService {
         eventPublisher.publishEvent(
             new EmailVerificationRequested(
                 user.getId(),
+                user.getFirstName(),
                 user.getEmail(),
                 code,
                 challenge.getExpiresAt()

@@ -4,5 +4,5 @@ import java.time.Instant;
 
 public interface EmailVerificationEmailSender {
 
-    void sendVerificationCode(String email, String code, Instant expiresAt);
+    void sendVerificationCode(String firstName, String email, String code, Instant expiresAt);
 }

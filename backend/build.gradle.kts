@@ -135,6 +135,7 @@ dependencies {
 
     implementation(libs.spring.jdbc)
     implementation(libs.spring.web)
+    implementation(libs.spring.thymeleaf)
     implementation(libs.spring.validation)
     implementation(libs.spring.flyway)
 
