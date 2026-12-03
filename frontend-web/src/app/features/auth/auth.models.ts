@@ -3,10 +3,18 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface LoginUserInfo {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
 export interface LoginResponse {
   token: string;
   tokenType: string;
   expiresIn: number;
+  nextStep?: OnboardingNextStep | null;
+  user?: LoginUserInfo | null;
 }
 
 export interface UserRegistrationRequest {
@@ -34,6 +42,10 @@ export interface EmailVerificationConfirmationResponse {
   tokenType: string;
   expiresIn: number;
 }
+
+export type OnboardingNextStep =
+  | 'EMAIL_VERIFICATION'
+  | 'PROFILE_COMPLETION';
 
 export type GoogleSessionStatus =
   | 'AUTHENTICATED'

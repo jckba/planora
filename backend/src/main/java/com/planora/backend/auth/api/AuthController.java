@@ -5,21 +5,17 @@ import com.planora.backend.auth.api.dto.login.LoginResponse;
 import com.planora.backend.auth.api.dto.register.CompleteProfileRequest;
 import com.planora.backend.auth.api.dto.register.UserRegistrationRequest;
 import com.planora.backend.auth.application.user.create.CreateUserCommand;
-
+import com.planora.backend.auth.application.user.login.LoginResult;
+import com.planora.backend.auth.application.user.login.LoginUserCommand;
+import com.planora.backend.auth.application.user.login.LoginUserUseCase;
 import com.planora.backend.auth.application.user.register.CompleteProfileCommand;
 import com.planora.backend.auth.application.user.register.CompleteProfileUseCase;
 import com.planora.backend.auth.application.user.register.RegisterLocalUserUseCase;
-import com.planora.backend.auth.security.PlanoraUserPrincipal;
 import com.planora.backend.common.security.CurrentUser;
 import com.planora.backend.common.security.jwt.access.AccessTokenIssuer;
 import com.planora.backend.common.security.jwt.access.IssuedAccessToken;
-import com.planora.backend.common.security.jwt.onboarding.IssuedOnBoardingToken;
-import com.planora.backend.common.security.jwt.onboarding.OnBoardingTokenIssuer;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -28,20 +24,18 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final AuthenticationManager authenticationManager;
     private final RegisterLocalUserUseCase registerLocalUserUseCase;
     private final CompleteProfileUseCase completeProfileUseCase;
     private final CurrentUser currentUser;
     private final AccessTokenIssuer accessTokenIssuer;
-    private final OnBoardingTokenIssuer onBoardingTokenIssuer;
+    private final LoginUserUseCase loginUserUseCase;
 
-    public AuthController(AuthenticationManager authenticationManager, RegisterLocalUserUseCase registerLocalUserUseCase, CompleteProfileUseCase completeProfileUseCase, CurrentUser currentUser, AccessTokenIssuer accessTokenIssuer, OnBoardingTokenIssuer onBoardingTokenIssuer) {
-        this.authenticationManager = authenticationManager;
+    public AuthController(RegisterLocalUserUseCase registerLocalUserUseCase, CompleteProfileUseCase completeProfileUseCase, CurrentUser currentUser, AccessTokenIssuer accessTokenIssuer, LoginUserUseCase loginUserUseCase) {
         this.registerLocalUserUseCase = registerLocalUserUseCase;
         this.completeProfileUseCase = completeProfileUseCase;
         this.currentUser = currentUser;
         this.accessTokenIssuer = accessTokenIssuer;
-        this.onBoardingTokenIssuer = onBoardingTokenIssuer;
+        this.loginUserUseCase = loginUserUseCase;
     }
 
     @GetMapping("/me")
@@ -88,7 +82,9 @@ public class AuthController {
             new LoginResponse(
                 issuedToken.token(),
                 issuedToken.tokenType(),
-                issuedToken.expiresIn()
+                issuedToken.expiresIn(),
+                null,
+                null
             )
         );
     }
@@ -97,39 +93,25 @@ public class AuthController {
     public ResponseEntity<LoginResponse> login(
         @Valid @RequestBody LoginRequest request
     ) {
-        Authentication authentication = authenticationManager.authenticate(
-            UsernamePasswordAuthenticationToken.unauthenticated(
-                request.identifier().trim(),
-                request.password()
-            )
+        LoginUserCommand command = new LoginUserCommand(
+            request.identifier(),
+            request.password()
         );
 
-        if (!(authentication.getPrincipal() instanceof PlanoraUserPrincipal principal)) {
-            throw new IllegalStateException(
-                "Unexpected authenticated principal"
-            );
-        }
+        LoginResult result = loginUserUseCase.execute(command);
 
-        if (principal.isProfileComplete()) {
-            IssuedAccessToken issuedToken = accessTokenIssuer.issue(principal.getUserId());
-            return ResponseEntity.ok(
-                new LoginResponse(
-                    issuedToken.token(),
-                    issuedToken.tokenType(),
-                    issuedToken.expiresIn()
-                )
-            );
-        }
+        LoginResult.LoginUserInfo user = result.user();
 
-        IssuedOnBoardingToken issuedToken =
-            onBoardingTokenIssuer.issue(principal.getUserId());
-
-        return ResponseEntity.ok(
-            new LoginResponse(
-                issuedToken.token(),
-                issuedToken.tokenType(),
-                issuedToken.expiresIn()
+        return ResponseEntity.ok(new LoginResponse(
+            result.token(),
+            result.tokenType(),
+            result.expiresIn(),
+            result.nextStep(),
+            new LoginResponse.LoginUserInfo(
+                user.email(),
+                user.firstName(),
+                user.lastName()
             )
-        );
+        ));
     }
 }

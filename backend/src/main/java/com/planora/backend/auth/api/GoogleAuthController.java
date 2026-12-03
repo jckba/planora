@@ -2,7 +2,9 @@ package com.planora.backend.auth.api;
 
 import com.planora.backend.auth.api.dto.google.GoogleSessionResponse;
 import com.planora.backend.auth.api.dto.login.LoginResponse;
+import com.planora.backend.auth.api.dto.login.OnBoardingNextStep;
 import com.planora.backend.auth.application.oauth.GoogleAccountService;
+import com.planora.backend.auth.application.oauth.LoginUserInfo;
 import com.planora.backend.auth.security.oauth2.GoogleAuthProperties;
 import com.planora.backend.auth.security.oauth2.PendingGoogleIdentity;
 import com.planora.backend.common.security.CurrentUser;
@@ -128,13 +130,23 @@ public class GoogleAuthController {
     }
 
     private LoginResponse issueToken(UUID userId) {
+
+        LoginUserInfo userInfo = accountService.getLoginUserInfo(userId);
+        LoginResponse.LoginUserInfo responseUser = new LoginResponse.LoginUserInfo(
+            userInfo.email(),
+            userInfo.firstName(),
+            userInfo.lastName()
+        );
+
         if (accountService.isProfileComplete(userId)) {
             IssuedAccessToken token = accessTokenIssuer.issue(userId);
 
             return new LoginResponse(
                 token.token(),
                 token.tokenType(),
-                token.expiresIn()
+                token.expiresIn(),
+                null,
+                responseUser
             );
         }
 
@@ -143,7 +155,9 @@ public class GoogleAuthController {
         return new LoginResponse(
             token.token(),
             token.tokenType(),
-            token.expiresIn()
+            token.expiresIn(),
+            OnBoardingNextStep.PROFILE_COMPLETION,
+            responseUser
         );
     }
 

@@ -76,12 +76,13 @@ export class CompleteRegistrationComponent implements OnInit {
 
   ngOnInit(): void {
     const state = this.location.getState() as CompleteRegistrationState;
+    const pendingData = this.authService.getPendingVerificationData();
 
     this.registrationSource = state.registrationSource ?? 'LOCAL';
 
-    this.email = state.email?.trim() ?? '';
-    this.firstName = state.firstName?.trim() ?? '';
-    this.lastName = state.lastName?.trim() ?? '';
+    this.email = state.email?.trim() || pendingData?.email || '';
+    this.firstName = state.firstName?.trim() || pendingData?.firstName || '';
+    this.lastName = state.lastName?.trim() || pendingData?.lastName || '';
 
     this.registrationForm.patchValue({
       username: state.username ?? '',
@@ -184,6 +185,7 @@ export class CompleteRegistrationComponent implements OnInit {
     this.authService.completeRegistration(request).subscribe({
       next: () => {
         this.isSubmitting = false;
+        this.authService.clearPendingVerificationEmail();
         this.successMessage =
           'Tu perfil se completó correctamente. Ya puedes acceder a Planora.';
         void this.router.navigate(['/dashboard']);

@@ -5,7 +5,7 @@ import {
   LoginRequest,
   LoginResponse,
   UserRegistrationRequest,
-  UsernameSuggestionsResponse
+  UsernameSuggestionsResponse, OnboardingNextStep
 } from "../../features/auth/auth.models"
 import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
@@ -20,6 +20,7 @@ interface ActiveCredential {
   token: string;
   tokenUse: TokenUse;
   expiresAt: number;
+  nextStep?: OnboardingNextStep;
 }
 
 @Injectable({
@@ -37,33 +38,56 @@ export class AuthService {
   private readonly currenciesCacheTimeKey = 'planora_currencies_cache_time';
   private readonly currenciesCacheTtlMs = 30 * 60 * 1000
 
+  private isOnboardingNextStep(
+    value: unknown
+  ): value is OnboardingNextStep {
+    return value === 'EMAIL_VERIFICATION' ||
+      value === 'PROFILE_COMPLETION';
+  }
+
   private storeCredential(
     token: string,
     expiresIn: number,
-    expectedTokenUse?: TokenUse
+    expectedTokenUse?: TokenUse,
+    nextStep?: OnboardingNextStep
   ): void {
     const tokenUse = this.extractTokenUse(token);
 
     if (!tokenUse) {
       this.clearSession();
-      throw new Error('El JWT recibido no contiene un token_use valido.');
+      throw new Error('El JWT recibido no contiene un token_use válido.');
     }
 
     if (expectedTokenUse && tokenUse !== expectedTokenUse) {
       this.clearSession();
       throw new Error(
-        `Se esperaba un token ${expectedTokenUse}, pero se recibió ${tokenUse}`);
+        `Se esperaba un token ${expectedTokenUse}, pero se recibió ${tokenUse}`
+      );
     }
 
     if (!Number.isFinite(expiresIn) || expiresIn <= 0) {
       this.clearSession();
-      throw new Error('El JWT recibido no contiene un expiresIn valido.');
+      throw new Error('El JWT recibido no contiene un expiresIn válido.');
+    }
+
+    if (
+      tokenUse === 'ONBOARDING' &&
+      !this.isOnboardingNextStep(nextStep)
+    ) {
+      this.clearSession();
+      throw new Error('El token ONBOARDING no contiene un nextStep válido.');
+    }
+
+    if (tokenUse === 'ACCESS' && nextStep !== undefined) {
+      this.clearSession();
+      throw new Error('Un token ACCESS no debe contener nextStep.');
     }
 
     const credential: ActiveCredential = {
       token,
       tokenUse,
-      expiresAt: Date.now() + expiresIn * 1000
+      expiresAt: Date.now() + expiresIn * 1000,
+      ...(nextStep !== undefined && {nextStep})
     };
 
     this.activeCredential = credential;
@@ -105,6 +129,9 @@ export class AuthService {
         typeof saved.token !== 'string' ||
         (saved.tokenUse !== 'ACCESS' &&
           saved.tokenUse !== 'ONBOARDING') ||
+        (saved.tokenUse === 'ONBOARDING' &&
+          !this.isOnboardingNextStep(saved.nextStep)) ||
+        (saved.tokenUse === 'ACCESS' && saved.nextStep !== undefined) ||
         typeof saved.expiresAt !== 'number' ||
         saved.expiresAt <= Date.now()
       ) {
@@ -260,9 +287,29 @@ export class AuthService {
       request,
     ).pipe(
       tap(response => {
-        this.storeCredential(response.token, response.expiresIn);
+        this.storeCredential(response.token, response.expiresIn, undefined, response.nextStep ?? undefined);
+
+        if (
+          response.nextStep &&
+          response.user?.email &&
+          response.user.firstName &&
+          response.user.lastName
+        ) {
+          this.setPendingVerificationData(
+            response.user.email,
+            response.user.firstName,
+            response.user.lastName
+          );
+        }
       })
     );
+  }
+
+  getOnboardingNextStep(): OnboardingNextStep | null {
+    const credential = this.getCurrentCredential();
+    return credential?.tokenUse === 'ONBOARDING'
+      ? credential.nextStep ?? null
+      : null;
   }
 
   register(request: UserRegistrationRequest): Observable<void> {
@@ -334,10 +381,6 @@ export class AuthService {
     );
   }
 
-  completeGoogleRegistration(request: GoogleRegistrationRequest): Observable<LoginResponse> {
-    return this.completeRegistration(request);
-  }
-
   linkGoogleAccount(): Observable<LoginResponse> {
     return this.googleCsrfToken().pipe(
       switchMap(({token}) =>
@@ -378,7 +421,8 @@ export class AuthService {
         this.storeCredential(
           response.token,
           response.expiresIn,
-          'ONBOARDING'
+          'ONBOARDING',
+          'PROFILE_COMPLETION'
         );
       })
     );

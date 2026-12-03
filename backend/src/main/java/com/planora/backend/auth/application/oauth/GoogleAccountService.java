@@ -1,5 +1,6 @@
 package com.planora.backend.auth.application.oauth;
 
+import com.planora.backend.auth.api.dto.login.LoginResponse;
 import com.planora.backend.auth.domain.ExternalIdentity;
 import com.planora.backend.auth.domain.User;
 import com.planora.backend.auth.repository.ExternalIdentityRepository;
@@ -26,6 +27,18 @@ public class GoogleAccountService {
     public GoogleAccountService(UserRepository userRepository, ExternalIdentityRepository identityRepository) {
         this.userRepository = userRepository;
         this.identityRepository = identityRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public LoginUserInfo getLoginUserInfo(UUID userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new UserNotFoundException(userId));
+
+        return new LoginUserInfo(
+            user.getEmail(),
+            user.getFirstName(),
+            user.getLastName()
+        );
     }
 
     @Transactional(readOnly = true)

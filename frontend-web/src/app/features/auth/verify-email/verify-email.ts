@@ -18,7 +18,8 @@ export class VerifyEmailComponent {
 
   readonly pendingVerificationData = this.authService.getPendingVerificationData();
 
-  readonly email = this.pendingVerificationData?.email ?? null;
+  readonly email = this.pendingVerificationData?.email ??
+    this.authService.getPendingVerificationEmail() ?? null;
 
   readonly codeControl = new FormControl('', {
     nonNullable: true,
@@ -60,23 +61,12 @@ export class VerifyEmailComponent {
       })
     ).subscribe({
       next: () => {
-        const pendingData = this.pendingVerificationData;
-
-        if (!pendingData) {
-          this.errorMessage =
-            'No se encontraron los datos del registro. Vuelve a registrarte.';
-
-          this.authService.clearPendingVerificationEmail();
-          void this.router.navigate(['/register']);
-          return;
-        }
-
         void this.router.navigate(['/complete-registration'], {
           state: {
             registrationSource: 'LOCAL',
-            email: pendingData.email,
-            firstName: pendingData.firstName,
-            lastName: pendingData.lastName,
+            email: this.email,
+            firstName: this.pendingVerificationData?.firstName ?? '',
+            lastName: this.pendingVerificationData?.lastName ?? '',
           },
         }).then(() => {
           this.authService.clearPendingVerificationEmail();

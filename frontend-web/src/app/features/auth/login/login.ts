@@ -2,10 +2,10 @@ import {Component, inject, signal} from '@angular/core';
 import {ReactiveFormsModule, FormControl, FormGroup, Validators} from '@angular/forms';
 import {HttpErrorResponse} from '@angular/common/http';
 import {AuthService} from '../../../core/services/auth.services';
-import {finalize, switchMap} from 'rxjs';
+import {finalize, of, switchMap} from 'rxjs';
 
 import {API_CONFIG} from '../../../core/config/api.config';
-import {RouterLink} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +16,7 @@ import {RouterLink} from '@angular/router';
 })
 export class LoginComponent {
 
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
 
   readonly loginForm = new FormGroup({
@@ -31,7 +32,6 @@ export class LoginComponent {
 
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
-  successMessage = signal<string | null>(null);
 
   onSubmit(): void {
     if (this.loginForm.invalid || this.isSubmitting()) {
@@ -45,11 +45,16 @@ export class LoginComponent {
     this.loginForm.controls.identifier.disable();
     this.loginForm.controls.password.disable();
     this.errorMessage.set(null);
-    this.successMessage.set(null);
 
     this.authService.login(credentials)
       .pipe(
-        switchMap(() => this.authService.getCurrentUser()),
+        switchMap(() => {
+          if (this.authService.hasOnboardingToken()) {
+            return of(null);
+          }
+
+          return this.authService.getCurrentUser();
+        }),
         finalize(() => {
           this.isSubmitting.set(false);
           this.loginForm.controls.identifier.enable();
@@ -57,9 +62,28 @@ export class LoginComponent {
         }),
       )
       .subscribe({
-        next: (user) => {
-          this.successMessage.set(`Sesión autenticada. ID de usuario: ${user.userId}`);
+        next: () => {
           this.loginForm.controls.password.reset('');
+
+          if (this.authService.hasOnboardingToken()) {
+            const nextStep = this.authService.getOnboardingNextStep();
+
+            if (nextStep === 'EMAIL_VERIFICATION') {
+              void this.router.navigate(['/verify-email']);
+              return;
+            }
+
+            if (nextStep === 'PROFILE_COMPLETION') {
+              void this.router.navigate(['/complete-registration']);
+              return;
+            }
+
+            this.authService.clearSession();
+            this.errorMessage.set('No se pudo iniciar sesión. Inténtelo nuevamente.');
+            return;
+          }
+
+          void this.router.navigate(['/dashboard']);
         },
         error: (error: HttpErrorResponse) => {
           this.isSubmitting.set(false);

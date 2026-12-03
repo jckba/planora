@@ -2,7 +2,6 @@ package com.planora.backend.auth.security;
 
 import com.planora.backend.auth.domain.User;
 import com.planora.backend.auth.repository.UserRepository;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -42,10 +41,11 @@ public class PlanoraUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("Invalid credentials");
         }
 
-
         return new PlanoraUserPrincipal(
             user.getId(),
             user.getEmail(),
+            user.getFirstName(),
+            user.getLastName(),
             passwordHash,
             user.isEmailVerified(),
             user.isProfileComplete(),

@@ -39,12 +39,6 @@
         </p>
       }
 
-      @if (successMessage()) {
-        <p role="status">
-          {{ successMessage() }}
-        </p>
-      }
-
       <button type="submit" [disabled]="isSubmitting() || loginForm.invalid">
         {{ isSubmitting() ? 'Iniciando Sesión...' : 'Iniciar Sesión' }}
       </button>
